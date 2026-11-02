@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: credvault
-          image: sumithksam/credvault:9
+          image: sumithksam/credvault:10
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
