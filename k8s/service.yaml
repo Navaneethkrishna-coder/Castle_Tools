@@ -4,7 +4,7 @@ kind: Service
 metadata:
   name: credvault-service
 spec:
-  type: NodePort
+  type: LoadBalancer
   selector:
     app: credvault
   ports:
