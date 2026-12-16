@@ -9,17 +9,17 @@ pipeline {
 
     environment {
         // AWS ECR Configuration
-        AWS_REGION = 'us-east-1'
-        AWS_ACCOUNT_ID = '457660516559'
-        ECR_REPOSITORY = 'credvault'
+        AWS_REGION = 'ap-south-1'
+        AWS_ACCOUNT_ID = '740778014300'
+        ECR_REPOSITORY = 'castle-tools'
 
         // GitHub Credentials
         GITHUB_CREDENTIALS_ID = 'github-pat'
 
         // Docker Image
-        IMAGE_NAME = 'credvault'
+        IMAGE_NAME = 'castle-tools'
         IMAGE_TAG = "${BUILD_NUMBER}"
-        LOCAL_IMAGE = "credvault:${BUILD_NUMBER}"
+        LOCAL_IMAGE = "castle-tools:${BUILD_NUMBER}"
 
         // Kubernetes Manifest
         K8S_MANIFEST = 'k8s/deployment.yaml'
@@ -30,7 +30,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
-                echo 'CredVault source code checked out successfully.'
+                echo 'Castle Tools source code checked out successfully.'
             }
         }
 
@@ -50,36 +50,32 @@ pipeline {
 
         stage('SAST Scan - Semgrep') {
             steps {
-                sh '''
-                    mkdir -p "$WORKSPACE/reports"
-
-                    docker run --rm \
-                    -v "$WORKSPACE/webcastle-tools-main:/src" \
-                    -v "$WORKSPACE/reports:/reports" \
-                    semgrep/semgrep \
-                    semgrep scan \
-                    --config auto \
-                    --json \
-                    --output /reports/semgrep.json \
-                    /src
-                '''
+                dir('webcastle-tools-main') {
+                    sh '''
+                        docker run --rm \
+                        -v "$PWD:/src" \
+                        returntocorp/semgrep \
+                        semgrep scan --config auto /src
+                    '''
+                }
             }
         }
 
         stage('Trivy Filesystem Scan') {
             steps {
-                sh '''
-                    docker run --rm \
-                    -v "$WORKSPACE/webcastle-tools-main:/src" \
-                    -v "$WORKSPACE/reports:/reports" \
-                    aquasec/trivy:latest \
-                    fs \
-                    --scanners vuln,misconfig,secret \
-                    --format json \
-                    --output /reports/trivy-fs.json \
-                    --exit-code 0 \
-                    /src
-                '''
+                dir('webcastle-tools-main') {
+                    sh '''
+                        mkdir -p "$WORKSPACE/reports"
+
+                        docker run --rm \
+                        -v "$PWD:/app" \
+                        -v "$WORKSPACE/reports:/reports" \
+                        aquasec/trivy:latest \
+                        fs --format table \
+                        --output /reports/trivy-fs-report.txt \
+                        /app
+                    '''
+                }
             }
         }
 
@@ -99,13 +95,8 @@ pipeline {
                 sh '''
                     docker run --rm \
                     -v /var/run/docker.sock:/var/run/docker.sock \
-                    -v "$WORKSPACE/reports:/reports" \
                     aquasec/trivy:latest \
-                    image \
-                    --format json \
-                    --output /reports/trivy-image.json \
-                    --exit-code 0 \
-                    "$LOCAL_IMAGE"
+                    image "$LOCAL_IMAGE"
                 '''
             }
         }
@@ -166,13 +157,14 @@ pipeline {
                         git config user.name "Sumith K Sam"
                         git config user.email "sumith@zoople.in"
 
-                        # Point remote URL to your main repository using injected token credentials
-                        git remote set-url origin https://${GIT_USERNAME}:${GIT_PASSWORD}@github.com/sumith-k-sam/Castle_Tools.git
+                        git remote set-url origin \
+                        https://${GIT_USERNAME}:${GIT_PASSWORD}@github.com/Navaneethkrishna-coder/Castle_Tools.git
 
                         git add k8s/deployment.yaml
 
                         if ! git diff --cached --quiet; then
-                            git commit -m "Update CredVault image to ${IMAGE_TAG} [skip ci]"
+                            git commit -m "Update Castle Tools image to ${IMAGE_TAG} [skip ci]"
+
                             git push origin HEAD:main
                         else
                             echo "No manifest changes to push."
@@ -193,11 +185,12 @@ pipeline {
         }
 
         success {
-            echo 'CredVault CI/CD pipeline completed successfully!'
+            echo 'Castle Tools CI/CD pipeline completed successfully!'
         }
 
         failure {
-            echo 'CredVault pipeline failed. Check Jenkins console output.'
+            echo 'Castle Tools pipeline failed. Check Jenkins console output.'
         }
     }
 }
+
