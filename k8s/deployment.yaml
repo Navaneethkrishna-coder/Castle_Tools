@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: credvault
-          image: sumithksam/credvault:10
+          image: 740778014300.dkr.ecr.ap-south-1.amazonaws.com/castle-tools:13
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
