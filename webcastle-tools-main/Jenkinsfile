@@ -144,34 +144,37 @@ pipeline {
             }
         }
 
-        stage('Push Manifest to GitHub') {
-            steps {
-                withCredentials([
-                    gitUsernamePassword(
-                        credentialsId: "${GITHUB_CREDENTIALS_ID}",
-                        gitToolName: 'Default'
-                    )
-                ]) {
-                    sh '''
-                        git config user.name "Sumith K Sam"
-                        git config user.email "sumith@zoople.in"
+        
+           stage('Push Manifest to GitHub') {
+              steps {
+                 withCredentials([
+                      gitUsernamePassword(
+                      credentialsId: "${GITHUB_CREDENTIALS_ID}",
+                      gitToolName: 'Default'
+                       )
+                       ]) {
 
-                        git remote set-url origin \
-                        https://${GIT_USERNAME}:${GIT_PASSWORD}@github.com/Navaneethkrishna-coder/Castle_Tools.git
+                      sh '''
+                git config user.name "Ayan Shaji"
+                git config user.email "YOUR_GITHUB_EMAIL"
 
-                        git add k8s/deployment.yaml
+                git remote set-url origin \
+                https://${GIT_USERNAME}:${GIT_PASSWORD}@github.com/Navaneethkrishna-coder/Castle_Tools.git
 
-                        if ! git diff --cached --quiet; then
-                            git commit -m "Update Castle Tools image to ${IMAGE_TAG} [skip ci]"
+                git add k8s/deployment.yaml
 
-                            git push origin HEAD:main
-                        else
-                            echo "No manifest changes to push."
-                        fi
-                    '''
+                if ! git diff --cached --quiet; then
+                    git commit -m "Update Castle Tools image to ${IMAGE_TAG} [skip ci]"
+
+                    git push origin HEAD:main
+                else
+                    echo "No manifest changes to push."
+                fi
+            '''
                 }
             }
-        }
+      }
+
     }
 
     post {
